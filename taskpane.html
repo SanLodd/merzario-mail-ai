@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Merzario Mail AI</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="config.js"></script>
+  <script src="msal-browser.min.js"></script>
+  <style>
+    :root { --blue:#005293; --grey:#605e5c; --line:#edebe9; --bg:#faf9f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,sans-serif; font-size:13px; color:#323130; background:#fff; }
+    header { background:var(--blue); color:#fff; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:14px; margin:0; font-weight:600; }
+    header button { background:transparent; border:1px solid rgba(255,255,255,.6); color:#fff; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:12px; }
+
+    nav.tabs { display:flex; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:5; }
+    nav.tabs button { flex:1; border:0; background:transparent; padding:8px 2px 7px; font-size:12px; color:var(--grey); cursor:pointer; border-bottom:2px solid transparent; position:relative; white-space:nowrap; font-family:inherit; }
+    nav.tabs button .ic { display:block; font-size:15px; line-height:1.1; }
+    nav.tabs button.active { color:var(--blue); border-bottom-color:var(--blue); font-weight:600; }
+    nav.tabs button .dot { position:absolute; top:5px; right:calc(50% - 14px); width:8px; height:8px; border-radius:50%; background:#d13438; }
+    nav.tabs.hidden { display:none; }
+
+    main { padding:10px 12px 24px; }
+    .muted { color:var(--grey); }
+    .state { padding:16px 4px; color:var(--grey); }
+    .error { color:#a4262c; white-space:pre-wrap; }
+    .subject { font-weight:600; margin:2px 0 8px; line-height:1.3; }
+    .badges { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+    .badge { border-radius:10px; padding:2px 9px; font-size:12px; background:#f3f2f1; border:1px solid var(--line); }
+    .b-export { background:#deecf9; border-color:#c7e0f4; font-weight:600; }
+    .b-import { background:#dff6dd; border-color:#c4e5c0; font-weight:600; }
+    .b-rate { background:#fff4ce; border-color:#f3e2a2; font-weight:600; }
+    .b-action { background:#fde7e9; border-color:#f1bbbc; font-weight:600; }
+    section { border-top:1px solid var(--line); padding:10px 0; }
+    section:first-child { border-top:0; padding-top:2px; }
+    section h2 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--grey); margin:0 0 6px; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+    section h2 .btn { text-transform:none; letter-spacing:0; font-weight:400; }
+    .action { background:var(--bg); border-left:3px solid #d13438; padding:8px 10px; border-radius:2px; }
+    .action.none { border-left-color:#8a8886; }
+    .summary { line-height:1.45; }
+    .reason { color:var(--grey); font-size:12px; line-height:1.4; }
+    table { width:100%; border-collapse:collapse; }
+    td { padding:3px 0; vertical-align:top; border-bottom:1px solid #f3f2f1; }
+    td.k { color:var(--grey); width:40%; padding-right:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .chip { font-family:Consolas,monospace; font-size:12px; background:#f3f2f1; border-radius:3px; padding:1px 6px; cursor:pointer; }
+    .chip:hover { background:#e1dfdd; }
+    .links { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .links a, .btn { color:var(--blue); text-decoration:none; border:1px solid #c7e0f4; padding:4px 8px; border-radius:4px; font-size:12px; background:#fff; cursor:pointer; font-family:inherit; }
+    .links a:hover, .btn:hover { background:#f3f9fd; }
+    .linkrow { padding:6px 0; border-bottom:1px solid #f3f2f1; }
+    .linkrow .ref { font-family:Consolas,monospace; font-size:12px; margin-bottom:3px; }
+    .actionbtn { display:flex; width:100%; text-align:left; gap:10px; align-items:center; border:1px solid var(--line); background:#fff; border-radius:6px; padding:10px; margin-bottom:8px; cursor:pointer; font-family:inherit; font-size:13px; color:#323130; }
+    .actionbtn:hover:not([disabled]) { border-color:#c7e0f4; background:#f3f9fd; }
+    .actionbtn[disabled] { opacity:.55; cursor:default; }
+    .actionbtn .ic { font-size:18px; }
+    .actionbtn small { display:block; color:var(--grey); font-size:11px; }
+    details summary { cursor:pointer; color:var(--grey); font-size:12px; }
+    .toast { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); background:#323130; color:#fff; padding:5px 10px; border-radius:4px; font-size:12px; display:none; max-width:90%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Merzario Mail AI</h1>
+    <button id="refresh" title="Opnieuw laden">↻ Vernieuwen</button>
+  </header>
+  <nav class="tabs hidden" id="tabs"></nav>
+  <main id="content"><div class="state">Laden…</div></main>
+  <div class="toast" id="toast">Gekopieerd</div>
+  <script src="taskpane.js"></script>
+</body>
+</html>
